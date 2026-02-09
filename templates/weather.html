@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container py-5">
+
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 rounded-pill mb-3 d-inline-block">AI Travel Planner</span>
+    <h2 class="fw-bold display-6 mb-2">☀️ Weather Forecast</h2>
+    <p class="text-muted fs-5 mb-0">Check current weather and upcoming forecast</p>
+  </div>
+
+  <!-- Form -->
+  <div class="card shadow border-0 rounded-4 mb-5">
+    <div class="card-body p-4">
+      <form method="post" onsubmit="showLoading(this)" class="row g-3">
+
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">City</label>
+          <input type="text" name="city" class="form-control form-control-lg" placeholder="e.g. Paris" required>
+        </div>
+
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">Country</label>
+          <input type="text" name="country" class="form-control form-control-lg" placeholder="e.g. France" required>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+            <span class="btn-text">Get Weather</span>
+            <span class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  {% if current or forecast %}
+  <!-- Result Section -->
+  <div id="weatherResult">
+
+    <!-- Action Buttons -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+      <h4 class="fw-bold mb-0">🌤️ Weather Report</h4>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" onclick="copyWeather()">
+          <i class="bi bi-clipboard me-1"></i> Copy
+        </button>
+        <button class="btn btn-outline-secondary btn-sm" onclick="downloadPDF()">
+          <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Current Weather -->
+    {% if current %}
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+      <div class="card-body p-4 d-flex align-items-center gap-3">
+        <div style="font-size: 2.5rem;">🌡️</div>
+        <div>
+          <h5 class="fw-bold mb-1">Current Weather</h5>
+          <p class="mb-0">{{ current }}</p>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Forecast Cards -->
+    {% if forecast %}
+    <div class="row g-4">
+      {% for day in forecast.split('\n') if day.strip() %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-2">
+              <span class="me-2" style="font-size: 1.8rem;">🌦️</span>
+              <h6 class="fw-bold mb-0">Day {{ loop.index }}</h6>
+            </div>
+            <p class="mb-0 text-muted">{{ day }}</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Toasts -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+
+  <div id="successToast" class="toast align-items-center text-bg-success border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">
+        🌤️ Weather report generated successfully!
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+
+  <div id="copyToast" class="toast align-items-center text-bg-primary border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">
+        📋 Weather report copied to clipboard!
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+
+  <div id="pdfToast" class="toast align-items-center text-bg-info border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">
+        📄 Weather report downloaded as PDF!
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+  function showLoading(form) {
+    const btn = form.querySelector('button[type="submit"]')
+    const text = btn.querySelector('.btn-text')
+    const spinner = btn.querySelector('.spinner-border')
+
+    btn.disabled = true
+    text.textContent = 'Loading...'
+    spinner.classList.remove('d-none')
+  }
+
+  function showToast(id) {
+    const toastEl = document.getElementById(id)
+    const toast = new bootstrap.Toast(toastEl, { delay: 2500 })
+    toast.show()
+  }
+
+  function copyWeather() {
+    const content = document.getElementById('weatherResult').innerText
+    navigator.clipboard.writeText(content)
+    showToast('copyToast')
+  }
+
+  function downloadPDF() {
+    const element = document.getElementById('weatherResult')
+    html2pdf().set({
+      margin: 0.5,
+      filename: 'weather_report.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+    }).from(element).save().then(() => {
+      showToast('pdfToast')
+    })
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('weatherResult')?.innerText.trim()) {
+      showToast('successToast')
+    }
+  })
+</script>
+
+{% endblock %}

@@ -1,0 +1,21 @@
+body{font-family:Arial;background:#f4f6f8;margin:0}
+nav{background:#222;padding:12px}
+nav a{color:white;margin-right:15px;text-decoration:none}
+.container{padding:30px}
+.result{background:white;padding:20px;margin-top:20px;border-radius:8px}
+
+
+/* 
+
+style for plan.html */
+
+.sidebar .nav-link:hover {
+    background: #0d6efd;
+    border-radius: 8px;
+}
+
+.sidebar .nav-link.active {
+    background: #ffc107;
+    color: black !important;
+    border-radius: 8px;
+}

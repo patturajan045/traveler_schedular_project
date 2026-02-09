@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Travel Scheduler</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+      }
+      
+      body {
+        background: #f8f9fa;
+        color: #333;
+        padding-top: 76px; /* Account for fixed navbar height */
+      }
+      
+      /* NAVBAR STYLES */
+      .navbar {
+        /* Removed specific background image to allow Hero image to show through */
+        background: transparent;
+        backdrop-filter: blur(0px); /* Starts with no blur for clarity */
+        box-shadow: none;
+        padding: 15px 0;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        transition: all 0.4s ease;
+      }
+      
+      /* State: Scrolled down (Light Background) */
+      .navbar.scrolled {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        padding: 10px 0;
+      }
+      
+      .navbar-brand {
+        font-weight: 700;
+        font-size: 24px;
+        /* Default text color (White on transparent) */
+        color: white !important;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: color 0.4s ease;
+      }
+      
+      .navbar-brand i {
+        color: #ffcc00;
+      }
+      
+      /* Change brand color when scrolled (Dark on white background) */
+      .navbar.scrolled .navbar-brand {
+        color: #1a2a6c !important;
+      }
+      
+      .navbar-nav {
+        position: relative;
+      }
+      
+      .navbar-nav .nav-link {
+        /* Default link color (White on transparent) */
+        color: rgba(255, 255, 255, 0.95) !important;
+        font-weight: 500;
+        margin: 0 8px;
+        padding: 8px 20px !important;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+        position: relative;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      
+      /* Hover state for Transparent Nav */
+      .navbar-nav .nav-link:hover {
+        background: rgba(255, 122, 24, 0.9);
+        color: white !important;
+        transform: translateY(-2px);
+        border-color: rgba(255, 122, 24, 0.5);
+      }
+      
+      /* State: Scrolled Link styles (Dark text) */
+      .navbar.scrolled .nav-link {
+        color: #333 !important;
+        background: rgba(255, 255, 255, 0.8);
+        border-color: rgba(0, 0, 0, 0.05);
+      }
+      
+      /* State: Scrolled Hover styles */
+      .navbar.scrolled .nav-link:hover,
+      .navbar.scrolled .nav-link.active {
+        background: #ff7a18 !important;
+        color: white !important;
+        border-color: #ff7a18;
+      }
+      
+      /* Default Active State */
+      .navbar:not(.scrolled) .nav-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+      
+      .navbar-toggler {
+        border-color: rgba(255, 255, 255, 0.6);
+        background: rgba(255, 255, 255, 0.1);
+      }
+      
+      .navbar-toggler-icon {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.9%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+      }
+      
+      /* Change toggler icon when scrolled */
+      .navbar.scrolled .navbar-toggler {
+        border-color: rgba(0, 0, 0, 0.1);
+      }
+      .navbar.scrolled .navbar-toggler-icon {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%280, 0, 0, 0.7%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+      }
+      
+      /* Dropdown menu styling */
+      .dropdown-menu {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+      
+      .dropdown-item {
+        color: #333 !important;
+      }
+      
+      .dropdown-item:hover {
+        background: #ff7a18;
+        color: white !important;
+      }
+      
+      /* HERO SECTION */
+      .hero {
+        height: 100vh;
+        margin-top: -76px;
+        padding-top: 76px;
+        background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1501785888041-af3ef285b470') center/cover no-repeat;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: white;
+        position: relative;
+        z-index: 1; /* FIXED */
+        animation: fadeIn 1.5s ease-in-out;
+      }
+      
+      .hero-content {
+        max-width: 800px;
+        padding: 20px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      }
+      
+      .hero h1 {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        animation: slideDown 1.2s ease;
+      }
+      
+      .hero p {
+        font-size: 1.25rem;
+        margin-bottom: 30px;
+        animation: slideUp 1.2s ease;
+      }
+      
+      .hero-btn {
+        background: linear-gradient(to right, #ff7a18, #ff5200);
+        color: white;
+        padding: 14px 32px;
+        border-radius: 30px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: none;
+        font-size: 1.1rem;
+        box-shadow: 0 6px 16px rgba(255, 122, 24, 0.3);
+      }
+      
+      .hero-btn i {
+        transition: transform 0.3s ease;
+      }
+      
+      .hero-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 28px rgba(255, 122, 24, 0.45);
+        color: white;
+      }
+      
+      .hero-btn:hover i {
+        transform: translateX(6px);
+      }
+      
+      /* FEATURES SECTION */
+      .features {
+        padding: 80px 0;
+        background: #f8f9fa; /* Light background to contrast with Hero */
+        position: relative;
+        z-index: 10;
+      }
+      
+      .section-title {
+        text-align: center;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 60px;
+        color: #1a2a6c;
+        position: relative;
+      }
+      
+      .section-title::after {
+        content: '';
+        position: absolute;
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(to right, #ff7a18, #ff5200);
+        bottom: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 2px;
+      }
+      
+      .feature-card {
+        background: white;
+        padding: 30px 25px;
+        border-radius: 15px;
+        text-align: center;
+        color: #333;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        transition: all 0.4s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        animation: fadeInUp 0.8s ease forwards;
+        opacity: 0;
+        transform: translateY(20px);
+        border: 1px solid rgba(0, 0, 0, 0.03);
+      }
+      
+      .feature-card i {
+        font-size: 50px;
+        color: #3a7bd5;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+      }
+      
+      .feature-card h4 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #1a2a6c;
+      }
+      
+      .feature-card p {
+        color: #666;
+        line-height: 1.6;
+      }
+      
+      .feature-card:hover {
+        transform: translateY(-10px);
+        background: linear-gradient(135deg, #1a2a6c, #3a7bd5);
+        color: white;
+        box-shadow: 0 15px 30px rgba(58, 123, 213, 0.25);
+      }
+      
+      .feature-card:hover i,
+      .feature-card:hover h4,
+      .feature-card:hover p {
+        color: white;
+      }
+      
+      /* FOOTER */
+      footer {
+        background: linear-gradient(135deg, #1a2a6c, #204d94);
+        color: white;
+        padding: 30px 0;
+        margin-top: 60px;
+      }
+      
+      .footer-content {
+        text-align: center;
+      }
+      
+      .footer-icons {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 15px;
+      }
+      
+      .footer-icons a {
+        color: white;
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+      }
+      
+      .footer-icons a:hover {
+        color: #ffcc00;
+        transform: translateY(-3px);
+      }
+      
+      /* ANIMATIONS */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      
+      @keyframes slideDown {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      
+      @keyframes slideUp {
+        from {
+          transform: translateY(50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      /* Delay animations for cards */
+      .feature-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+      .feature-card:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .feature-card:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      .feature-card:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+      .feature-card:nth-child(5) {
+        animation-delay: 0.5s;
+      }
+      .feature-card:nth-child(6) {
+        animation-delay: 0.6s;
+      }
+      .feature-card:nth-child(7) {
+        animation-delay: 0.7s;
+      }
+      
+      /* RESPONSIVE STYLES */
+      @media (max-width: 992px) {
+        .hero h1 {
+          font-size: 2.8rem;
+        }
+        .section-title {
+          font-size: 2.2rem;
+        }
+      
+        /* Mobile Nav Background adjustment */
+        .navbar-collapse {
+          background: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(10px);
+          padding: 20px;
+          margin-top: 15px;
+          border-radius: 15px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+      
+        .navbar-collapse .nav-link {
+          color: #333 !important;
+          border-color: rgba(0, 0, 0, 0.05);
+        }
+      
+        .navbar-collapse .nav-link:hover,
+        .navbar-collapse .nav-link.active {
+          background: #ff7a18;
+          color: white !important;
+        }
+      }
+      
+      @media (max-width: 768px) {
+        .hero h1 {
+          font-size: 2.2rem;
+        }
+        .hero p {
+          font-size: 1.1rem;
+        }
+        .section-title {
+          font-size: 1.8rem;
+        }
+      }
+      
+      @media (max-width: 576px) {
+        body {
+          padding-top: 70px;
+        }
+        .hero h1 {
+          font-size: 1.8rem;
+        }
+        .features {
+          padding: 50px 0;
+        }
+        .navbar-brand {
+          font-size: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="#"><i class="bi bi-compass"></i> AI Travel Scheduler</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" href="#home">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#features">Features</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/plan">Plan Trip</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/recommend">Recommendations</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/chat">Chat Assistant</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/history"><i class="bi bi-person-circle"></i> Account</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="hero">
+      <div class="hero-content">
+        <h1>AI Tourist Planner</h1>
+        <p>Plan smarter. Travel better. Experience more. Your intelligent companion for unforgettable journeys.</p>
+        <a href="#features" class="hero-btn">Start Planning Now <i class="bi bi-arrow-right ms-2"></i></a>
+
+        <style>
+          .hero-btn {
+            background: linear-gradient(to right, #ff7a18, #ff5200) !important;
+            color: white !important;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 16px rgba(255, 122, 24, 0.3);
+          }
+          
+          .hero-btn i {
+            transition: transform 0.3s ease;
+          }
+          
+          .hero-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(255, 122, 24, 0.45);
+            color: white !important;
+          }
+          
+          .hero-btn:hover i {
+            transform: translateX(6px);
+          }
+          
+          .hero-content {
+            pointer-events: auto;
+            position: relative;
+            z-index: 10;
+          }
+          
+          .hero::before,
+          .hero::after {
+            pointer-events: none;
+          }
+        </style>
+      </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="features">
+      <div class="container">
+        <h2 class="section-title">What You Can Do</h2>
+
+        <div class="row g-4">
+          <div class="col-lg-4 col-md-6">
+            <a href="/plan" class="feature-card text-decoration-none d-block">
+              <i class="bi bi-calendar2-check"></i>
+              <h4>Plan Trip</h4>
+              <p>Create a full AI-powered itinerary for your dream vacation with optimal scheduling.</p>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="/recommend" class="feature-card text-decoration-none d-block">
+              <i class="bi bi-geo-alt"></i>
+              <h4>Recommendations</h4>
+              <p>Get personalized destination suggestions based on your interests and budget.</p>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="/tips" class="feature-card text-decoration-none d-block">
+              <i class="bi bi-lightbulb"></i>
+              <h4>Travel Tips</h4>
+              <p>Expert advice for solo, family, luxury, and backpacking adventures.</p>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="/optimize" class="feature-card text-decoration-none d-block">
+              <i class="bi bi-magic"></i>
+              <h4>Optimize Itinerary</h4>
+              <p>Improve your existing travel plan with AI-powered suggestions and optimizations.</p>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="/history" class="feature-card text-decoration-none d-block">
+              <i class="bi bi-clock-history"></i>
+              <h4>Travel History</h4>
+              <p>Access your past trips, saved memories, and travel statistics.</p>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="/weather" class="feature-card text-decoration-none d-block">
+              <i class="bi bi-cloud-sun"></i>
+              <h4>Weather Check</h4>
+              <p>Real-time weather updates and forecasts for your destination.</p>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6 mx-lg-auto">
+            <a href="/chat" class="feature-card text-decoration-none d-block">
+              <i class="bi bi-chat-dots"></i>
+              <h4>Chat Assistant</h4>
+              <p>Interactive AI travel agent available 24/7 to answer your questions.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="container">
+        <div class="footer-content">
+          <h5>© 2026 AI Travel Scheduler | Designed for Explorers</h5>
+          <p class="mt-2">Your intelligent companion for unforgettable journeys</p>
+          <div class="footer-icons">
+            <a href="#"><i class="bi bi-facebook"></i></a>
+            <a href="#"><i class="bi bi-twitter"></i></a>
+            <a href="#"><i class="bi bi-instagram"></i></a>
+            <a href="#"><i class="bi bi-linkedin"></i></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // 1. Navbar scroll effect (Transparent -> Light White)
+      window.addEventListener('scroll', function () {
+        const navbar = document.querySelector('.navbar')
+      
+        if (window.scrollY > 50) {
+          // Add 'scrolled' class to trigger light background
+          navbar.classList.add('scrolled')
+        } else {
+          // Remove 'scrolled' class to return to transparent
+          navbar.classList.remove('scrolled')
+        }
+      })
+      
+      // 2. Smooth scrolling for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault()
+      
+          const targetId = this.getAttribute('href')
+          if (targetId === '#') return
+      
+          const targetElement = document.querySelector(targetId)
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.offsetTop - 70, // Offset for fixed navbar
+              behavior: 'smooth'
+            })
+          }
+        })
+      })
+      
+      // 3. Activate current nav link based on scroll position
+      window.addEventListener('scroll', function () {
+        const sections = document.querySelectorAll('section')
+        const navLinks = document.querySelectorAll('.navbar-nav .nav-link')
+      
+        let current = ''
+      
+        sections.forEach((section) => {
+          const sectionTop = section.offsetTop
+          const sectionHeight = section.clientHeight
+          // Offset logic to highlight link slightly before reaching section
+          if (window.scrollY >= sectionTop - 150) {
+            current = section.getAttribute('id')
+          }
+        })
+      
+        navLinks.forEach((link) => {
+          link.classList.remove('active')
+          // Check if href matches current section ID
+          if (link.getAttribute('href') === `#${current}`) {
+            link.classList.add('active')
+          }
+        })
+      })
+    </script>
+  </body>
+</html>

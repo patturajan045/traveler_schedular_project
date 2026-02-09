@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .tips-card {
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    border: none;
+  }
+
+  .tips-btn {
+    background: linear-gradient(to right, #22c55e, #16a34a);
+    color: white;
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    border: none;
+    transition: all 0.25s ease;
+  }
+
+  .tips-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(34,197,94,0.35);
+    color: white;
+  }
+
+  .tip-card {
+    border-radius: 1rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    border-left: 4px solid #22c55e;
+  }
+
+  .tip-card .card-body {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #374151;
+  }
+
+  .loading-inline {
+    display: none;
+    margin-top: 1rem;
+    text-align: center;
+  }
+
+  .loading-inline.active {
+    display: block;
+  }
+</style>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+
+      <!-- Header -->
+      <div class="text-center mb-5">
+        <span class="badge bg-success bg-opacity-10 text-success fw-semibold px-4 py-2 rounded-pill mb-3 d-inline-block">
+          AI Travel Assistant
+        </span>
+        <h2 class="fw-bold mb-2">Smart Travel Tips</h2>
+        <p class="text-muted mb-0">
+          Get personalized tips to travel smarter, safer, and better.
+        </p>
+      </div>
+
+      <!-- Form Card -->
+      <div class="card tips-card mb-5">
+        <div class="card-body p-5">
+          <form method="post" id="tipsForm" class="row g-4">
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Destination</label>
+              <input type="text" name="dest" class="form-control form-control-lg" placeholder="e.g. Tokyo, Japan" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Travel Style</label>
+              <input type="text" name="style" class="form-control form-control-lg" placeholder="e.g. budget, luxury, adventure" required>
+            </div>
+
+            <div class="col-12">
+              <button type="submit" class="tips-btn w-100">
+                Get Travel Tips <i class="bi bi-lightbulb ms-2"></i>
+              </button>
+            </div>
+
+          </form>
+
+          <!-- Loader -->
+          <div id="tipsLoader" class="loading-inline">
+            <div class="spinner-border text-success mb-2" role="status"></div>
+            <div class="fw-semibold">Generating travel tips...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      {% if tips %}
+      <div class="result-section">
+
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <h4 class="fw-bold mb-0">✨ Your Personalized Travel Tips</h4>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="copyTips()">
+              <i class="bi bi-clipboard me-1"></i> Copy
+            </button>
+            <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="downloadTipsPDF()">
+              <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Hidden raw tips -->
+        <pre id="fullTipsText" class="d-none">{{ tips }}</pre>
+
+        <!-- Tip cards -->
+        <div id="tipCards" class="row g-4"></div>
+
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+  const form = document.getElementById('tipsForm')
+  const loader = document.getElementById('tipsLoader')
+
+  if (form) {
+    form.addEventListener('submit', () => {
+      loader.classList.add('active')
+    })
+  }
+
+  {% if tips %}
+  window.addEventListener('DOMContentLoaded', () => {
+    loader.classList.remove('active')
+    buildTipCards()
+  })
+  {% endif %}
+
+  function buildTipCards() {
+    const rawText = document.getElementById('fullTipsText').innerText
+    const blocks = rawText.split(/\n(?=\d+\.|\-|\•)/)
+    const container = document.getElementById('tipCards')
+    container.innerHTML = ''
+
+    blocks.forEach(text => {
+      text = text.trim()
+      if (!text) return
+
+      const col = document.createElement('div')
+      col.className = 'col-md-6 col-lg-4'
+
+      col.innerHTML = `
+        <div class="card tip-card h-100">
+          <div class="card-body">
+            <p class="mb-0">${text}</p>
+          </div>
+        </div>
+      `
+      container.appendChild(col)
+    })
+  }
+
+  function copyTips() {
+    const content = document.getElementById('fullTipsText').innerText
+    navigator.clipboard.writeText(content)
+    alert("Tips copied to clipboard!")
+  }
+
+  function downloadTipsPDF() {
+    const element = document.getElementById('tipCards')
+    html2pdf().set({
+      margin: 0.5,
+      filename: 'travel_tips.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+    }).from(element).save()
+  }
+</script>
+
+{% endblock %}

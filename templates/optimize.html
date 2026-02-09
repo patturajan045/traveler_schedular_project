@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .opt-card {
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+    border: none;
+  }
+
+  .opt-btn {
+    background: linear-gradient(to right, #6366f1, #4f46e5);
+    color: white;
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    border: none;
+    transition: all 0.25s ease;
+  }
+
+  .opt-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(99,102,241,0.4);
+    color: white;
+  }
+
+  .loading-inline {
+    display: none;
+    margin-top: 1rem;
+    text-align: center;
+  }
+
+  .loading-inline.active {
+    display: block;
+  }
+
+  .result-card {
+    border-radius: 1rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    border-left: 4px solid #4f46e5;
+  }
+
+  .result-card .card-body {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #374151;
+  }
+</style>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+
+      <!-- Header -->
+      <div class="text-center mb-5">
+        <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold px-4 py-2 rounded-pill mb-3 d-inline-block">
+          AI Trip Optimizer
+        </span>
+        <h2 class="fw-bold mb-2">Optimize Your Itinerary</h2>
+        <p class="text-muted mb-0">
+          Improve your trip plan with smarter routes, timing, and experiences.
+        </p>
+      </div>
+
+      <!-- Form Card -->
+      <div class="card opt-card mb-5">
+        <div class="card-body p-5">
+          <form method="post" id="optimizeForm" class="row g-4">
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Your Itinerary</label>
+              <textarea name="itinerary_text" class="form-control form-control-lg" rows="8" placeholder="Paste your itinerary here..." required></textarea>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Your Feedback (Optional)</label>
+              <textarea name="feedback" class="form-control form-control-lg" rows="4" placeholder="e.g. Less walking, more food spots, budget-friendly..."></textarea>
+            </div>
+
+            <div class="col-12">
+              <button type="submit" class="opt-btn w-100">
+                Optimize Itinerary <i class="bi bi-lightning-charge ms-2"></i>
+              </button>
+            </div>
+
+          </form>
+
+          <!-- Loader -->
+          <div id="optLoader" class="loading-inline">
+            <div class="spinner-border text-primary mb-2" role="status"></div>
+            <div class="fw-semibold">Optimizing your itinerary...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      {% if optimized %}
+      <div class="result-section">
+
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <h4 class="fw-bold mb-0">✨ Optimized Itinerary</h4>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="copyOptimized()">
+              <i class="bi bi-clipboard me-1"></i> Copy
+            </button>
+            <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="downloadOptimizedPDF()">
+              <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Hidden raw optimized text -->
+        <pre id="fullOptimizedText" class="d-none">{{ optimized }}</pre>
+
+        <!-- Optimized cards -->
+        <div id="optimizedCards" class="row g-4"></div>
+
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+  const form = document.getElementById('optimizeForm')
+  const loader = document.getElementById('optLoader')
+
+  if (form) {
+    form.addEventListener('submit', () => {
+      loader.classList.add('active')
+    })
+  }
+
+  {% if optimized %}
+  window.addEventListener('DOMContentLoaded', () => {
+    loader.classList.remove('active')
+    buildOptimizedCards()
+  })
+  {% endif %}
+
+  function buildOptimizedCards() {
+    const rawText = document.getElementById('fullOptimizedText').innerText
+    const blocks = rawText.split(/\n(?=\d+\.|\-|\•|Day\s+\d+)/i)
+    const container = document.getElementById('optimizedCards')
+    container.innerHTML = ''
+
+    blocks.forEach(text => {
+      text = text.trim()
+      if (!text) return
+
+      const col = document.createElement('div')
+      col.className = 'col-md-6 col-lg-4'
+
+      col.innerHTML = `
+        <div class="card result-card h-100">
+          <div class="card-body">
+            <p class="mb-0">${text}</p>
+          </div>
+        </div>
+      `
+      container.appendChild(col)
+    })
+  }
+
+  function copyOptimized() {
+    const content = document.getElementById('fullOptimizedText').innerText
+    navigator.clipboard.writeText(content)
+    alert("Optimized itinerary copied to clipboard!")
+  }
+
+  function downloadOptimizedPDF() {
+    const element = document.getElementById('optimizedCards')
+    html2pdf().set({
+      margin: 0.5,
+      filename: 'optimized_itinerary.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+    }).from(element).save()
+  }
+</script>
+
+{% endblock %}
