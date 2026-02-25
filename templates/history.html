@@ -1,103 +1,149 @@
 {% extends 'base.html' %}
 {% block content %}
-  <style>
-    .content-preview {
-      max-height: 120px;
-      overflow: hidden;
-      position: relative;
-    }
-  </style>
-  <div class="container py-5">
-    <!-- Header -->
-    <div class="text-center mb-5">
-      <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 rounded-pill mb-3 d-inline-block">AI Travel Planner</span>
-      <h2 class="fw-bold display-6 mb-2">🧠 Travel History</h2>
-      <p class="text-muted fs-5 mb-0">Your past trips and AI recommendations</p>
-    </div>
+<style>
+  .history-card {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.6s forwards;
+  }
 
-    {% if history %}
-      <!-- Controls -->
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <input type="text" id="searchInput" class="form-control w-50" placeholder="🔍 Search history..." />
-        <button class="btn btn-outline-primary" onclick="downloadPDF()"><i class="bi bi-file-earmark-pdf me-1"></i> Export PDF</button>
-      </div>
+  @keyframes fadeIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-      <!-- History Cards -->
-      <div id="historyCards" class="row g-4">
-        {% for entry in history.split('\n\n') %}
-          <div class="col-md-6 col-lg-4 history-card">
-            <div class="card shadow border-0 h-100 rounded-4 position-relative">
-              <!-- Date Badge -->
-              <span class="badge bg-primary position-absolute top-0 end-0 m-3">Trip</span>
+  .content-preview {
+    max-height: 120px;
+    overflow: hidden;
+    position: relative;
+    transition: max-height 0.3s ease;
+  }
 
-              <div class="card-body p-4">
-                <!-- Header -->
-                <div class="d-flex align-items-center mb-3">
-                  <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
-                    <i class="bi bi-map-fill"></i>
-                  </div>
-                  <div>
-                    <h6 class="fw-bold mb-0">Trip Record</h6>
-                    <small class="text-muted">AI-generated itinerary</small>
-                  </div>
-                </div>
+  .read-more-btn { font-size: 0.8rem; }
+</style>
 
-                <!-- Content -->
-                <p class="card-text text-muted small lh-lg content-preview">{{ entry|safe }}</p>
-
-                <!-- Read More Button -->
-                <button class="btn btn-sm btn-outline-primary mt-3 read-more-btn">Read more</button>
-              </div>
-            </div>
-          </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="alert alert-info text-center">No travel history found.</div>
-    {% endif %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <span class="badge bg-primary-subtle text-primary fs-6 fw-semibold px-3 py-2 rounded-pill mb-3 d-inline-block">
+      AI Travel Planner History
+    </span>
+    <h2 class="fw-bold display-6 mb-2 premium-title"> Travel History</h2>
+    <p class="text-muted fs-5 mb-0">Your past trips and AI recommendations</p>
   </div>
 
-  <!-- PDF Library -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  {% if history %}
+    <!-- Controls -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+      <input type="text" id="searchInput" class="form-control w-50" placeholder="🔍 Search history..." />
 
-  <script>
-    // Search filter
-    document.getElementById('searchInput')?.addEventListener('keyup', function () {
-      const filter = this.value.toLowerCase()
-      const cards = document.querySelectorAll('.history-card')
-      cards.forEach((card) => {
-        const text = card.innerText.toLowerCase()
-        card.style.display = text.includes(filter) ? 'block' : 'none'
-      })
-    })
-    
-    // PDF export
-    function downloadPDF() {
-      const element = document.getElementById('historyCards')
-      html2pdf()
-        .set({
-          margin: 0.5,
-          filename: 'travel_history.pdf',
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2 },
-          jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-        })
-        .from(element)
-        .save()
+      <!-- Server-side PDF Form -->
+      <form method="post" action="{{ url_for('download_pdf') }}" id="pdfHistoryForm">
+        <input type="hidden" name="title" value="Travel History">
+        <input type="hidden" name="content" id="pdfHistoryContent">
+        <button type="button" class="btn btn-danger" onclick="downloadHistoryPDF()">
+          <i class="bi bi-file-earmark-pdf me-1"></i> Premium PDF
+        </button>
+      </form>
+    </div>
+
+    <!-- History Cards -->
+    <div id="historyCards" class="row g-4">
+      {% for entry in history.split('\n\n') %}
+        <div class="col-12 history-card" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+          <div class="card shadow border-0 h-100 rounded-4 position-relative">
+            <span class="badge bg-primary position-absolute top-0 end-0 m-3">Trip</span>
+            <div class="card-body p-4">
+              <div class="d-flex align-items-center mb-3">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                  <i class="bi bi-map-fill"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-0">Trip Record</h6>
+                  <small class="text-muted">AI-generated itinerary</small>
+                </div>
+              </div>
+              <p class="card-text text-muted small lh-lg content-preview">{{ entry|safe }}</p>
+              <button class="btn btn-sm btn-outline-primary mt-3 read-more-btn">Read more</button>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center">No travel history found.</div>
+  {% endif %}
+</div>
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+// Show SweetAlert on page load
+document.addEventListener('DOMContentLoaded', () => {
+  {% if history %}
+    Swal.fire({
+      title: "📖 Travel History Loaded!",
+      text: "Your past trips and AI recommendations are ready to view.",
+      icon: "success",
+      position: 'center',
+      timer: 2000,
+      showConfirmButton: false
+    });
+
+    // Animate cards
+    const cards = document.querySelectorAll('.history-card');
+    cards.forEach((card, index) => {
+      card.style.animationDelay = `${index * 0.1}s`;
+      card.style.opacity = 1;
+    });
+  {% endif %}
+});
+
+// Search filter
+document.getElementById('searchInput')?.addEventListener('keyup', function () {
+  const filter = this.value.toLowerCase();
+  const cards = document.querySelectorAll('.history-card');
+  cards.forEach((card) => {
+    const text = card.innerText.toLowerCase();
+    card.style.display = text.includes(filter) ? 'block' : 'none';
+  });
+});
+
+// Read more toggle
+document.querySelectorAll('.read-more-btn').forEach((btn) => {
+  btn.addEventListener('click', function () {
+    const content = this.previousElementSibling;
+    if (content.style.maxHeight === 'none') {
+      content.style.maxHeight = '120px';
+      this.innerText = 'Read more';
+    } else {
+      content.style.maxHeight = 'none';
+      this.innerText = 'Read less';
     }
-  </script>
-  <script>
-    document.querySelectorAll('.read-more-btn').forEach((btn) => {
-      btn.addEventListener('click', function () {
-        const content = this.previousElementSibling
-        if (content.style.maxHeight === 'none') {
-          content.style.maxHeight = '120px'
-          this.innerText = 'Read more'
-        } else {
-          content.style.maxHeight = 'none'
-          this.innerText = 'Read less'
-        }
-      })
-    })
-  </script>
+  });
+});
+
+// PDF download (server-side) with SweetAlert
+function downloadHistoryPDF() {
+  const content = document.getElementById('historyCards').innerText;
+  if (!content.trim()) {
+    Swal.fire("No Content", "No history available for PDF.", "warning");
+    return;
+  }
+
+  document.getElementById('pdfHistoryContent').value = content;
+
+  Swal.fire({
+    title: "🌍 Your Premium Travel Brochure is Ready!",
+    text: "Click below to download your beautifully designed travel document.",
+    icon: "danger",
+    confirmButtonText: "Download Now",
+    confirmButtonColor: "#4f46e5",
+    position: 'center'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      document.getElementById('pdfHistoryForm').submit();
+    }
+  });
+}
+</script>
 {% endblock %}

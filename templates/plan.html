@@ -1,162 +1,369 @@
 {% extends 'base.html' %}
 {% block content %}
-  <div class="text-center mb-5">
-    <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 rounded-pill mb-3 d-inline-block">AI Travel Planner</span>
-    <h2 class="fw-bold display-6 mb-2">Plan Your Perfect Trip</h2>
-    <p class="text-muted fs-5 mb-0">Smart itineraries crafted just for you — faster, easier, better travel.</p>
-  </div>
 
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-lg-8">
-        <div class="card shadow-lg border-0 rounded-4">
-          <div class="card-body p-5">
-            <!-- Header -->
+<div class="text-center mb-5">
+  <span class="badge bg-primary-subtle text-primary fs-6 fw-semibold px-3 py-2 rounded-pill mb-3">
+    AI Travel Planner
+  </span>
+  <h2 class="fw-bold display-6 mb-2 premium-title">Plan Your Perfect Trip</h2>
+  <p class="text-muted fs-5 mb-0">
+    Smart itineraries crafted just for you — faster, easier, better travel.
+  </p>
+</div>
 
-            <form method="post" class="row g-4" id="plannerForm">
-              <div class="col-md-6">
-                <label class="form-label fw-semibold">Destination</label>
-                <input type="text" name="destination" class="form-control form-control-lg" placeholder="e.g. Paris, France" required />
-              </div>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
 
-              <div class="col-md-3">
-                <label class="form-label fw-semibold">Start Date</label>
-                <input type="date" name="start_date" class="form-control form-control-lg" required />
-              </div>
+      <!-- FORM CARD -->
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-5">
 
-              <div class="col-md-3">
-                <label class="form-label fw-semibold">End Date</label>
-                <input type="date" name="end_date" class="form-control form-control-lg" required />
-              </div>
+          <form method="POST" id="plannerForm" class="row g-4">
 
-              <div class="col-12">
-                <label class="form-label fw-semibold">Travel Preferences</label>
-                <textarea name="preferences" class="form-control form-control-lg" rows="3" placeholder="e.g. beaches, museums, food tours, nightlife..."></textarea>
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label fw-semibold">Budget Range</label>
-                <select name="budget" class="form-select form-select-lg">
-                  <option value="low">Low</option>
-                  <option value="moderate" selected>Moderate</option>
-                  <option value="luxury">Luxury</option>
-                </select>
-              </div>
-
-              <div class="col-md-6 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">Generate Itinerary</button>
-              </div>
-            </form>
-
-            <!-- Inline Loader -->
-            <div id="inlineLoader" class="text-center mt-4" style="display:none;">
-              <div class="spinner-border text-primary mb-2" role="status"></div>
-              <div class="fw-semibold">Generating your itinerary...</div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Destination</label>
+              <input type="text" name="destination"
+                     class="form-control form-control-lg"
+                     placeholder="e.g. Paris, France" required>
             </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Start Date</label>
+              <input type="date" name="start_date"
+                     class="form-control form-control-lg" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">End Date</label>
+              <input type="date" name="end_date"
+                     class="form-control form-control-lg" required>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Travel Preferences</label>
+              <textarea name="preferences"
+                        rows="3"
+                        class="form-control form-control-lg"
+                        placeholder="e.g. beaches, museums, food tours"></textarea>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Budget</label>
+              <select name="budget" class="form-select form-select-lg">
+                <option value="low">Low</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="luxury">Luxury</option>
+              </select>
+            </div>
+
+            <div class="col-md-6 d-flex align-items-end">
+              <button type="submit"
+                      class="btn btn-primary btn-lg w-100 fw-semibold">
+                Generate Itinerary
+              </button>
+            </div>
+
+          </form>
+
+          <div id="inlineLoader" class="text-center mt-4 d-none">
+            <div class="spinner-border text-primary mb-2"></div>
+            <div class="fw-semibold">Generating your itinerary...</div>
           </div>
+
         </div>
-
-        {% if itinerary %}
-          <div class="card shadow-lg border-0 rounded-4 mt-5">
-            <div class="card-body p-4">
-              <details open>
-                <summary class="fw-bold fs-5 mb-3">📋 Your Complete Itinerary</summary>
-
-                <!-- Hidden raw itinerary -->
-                <pre id="rawItinerary" class="d-none">{{ itinerary }}</pre>
-
-                <!-- Day-wise cards -->
-                <div id="dayCards" class="row g-4"></div>
-
-                <!-- Action Buttons -->
-                <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
-                  <button class="btn btn-outline-secondary fw-semibold" onclick="copyItinerary()">📋 Copy</button>
-                  <button class="btn btn-outline-success fw-semibold" onclick="downloadText()">⬇️ Download</button>
-                  <button class="btn btn-outline-danger fw-semibold" onclick="downloadPDF()">📄 PDF</button>
-                </div>
-              </details>
-            </div>
-          </div>
-        {% endif %}
       </div>
+
+      {% if itinerary %}
+      <!-- RESULT -->
+      <div class="card shadow-lg border-0 rounded-4 mt-5">
+        <div class="card-body p-4">
+
+          <h5 class="fw-bold mb-3">📋 Your Complete Itinerary</h5>
+
+          <!-- Attractive Travel Message -->
+          <div class="alert alert-info shadow-sm rounded-3">
+            ✨ Adventure awaits! Pack your bags, chase sunsets,
+            explore new cultures, and create memories that last forever.
+          </div>
+
+          <!-- Hidden raw content -->
+          <pre id="rawItinerary" class="d-none">{{ itinerary }}</pre>
+
+          <!-- Vertical Cards -->
+          <div id="dayCards" class="d-flex flex-column gap-4"></div>
+
+          <!-- Premium PDF Form -->
+          <form method="POST" action="/download-pdf" id="pdfForm">
+            <input type="hidden" name="content" id="pdfContent">
+            <input type="hidden" name="title" value="Your Premium Travel Itinerary">
+          </form>
+
+          <!-- Buttons -->
+          <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+            <button class="btn btn-outline-secondary"
+                    onclick="copyItinerary()">Copy</button>
+
+            <button class="btn btn-outline-success"
+                    onclick="downloadText()">Download Text</button>
+
+            <button class="btn btn-danger"
+                    onclick="downloadPremiumPDF()">Premium PDF</button>
+          </div>
+
+        </div>
+      </div>
+      {% endif %}
+
     </div>
   </div>
+</div>
 
-  <!-- PDF Library -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-  <script>
-    const form = document.getElementById('plannerForm')
-    const loader = document.getElementById('inlineLoader')
+<style>
+.day-card {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeSlide 0.5s ease forwards;
+}
+@keyframes fadeSlide {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+} 
 
-    if (form) {
-      form.addEventListener('submit', () => {
-        loader.style.display = 'block'
-      })
+/* Container Timeline */
+#dayCards {
+  position: relative;
+  padding-left: 70px;
+}
+
+/* Animated Gold Line */
+#dayCards::before {
+  content: "";
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: linear-gradient(
+    180deg,
+    #d4af37,
+    #f9e79f,
+    #b8860b,
+    #d4af37
+  );
+  background-size: 100% 300%;
+  animation: goldShimmer 6s linear infinite;
+  border-radius: 10px;
+}
+
+/* Premium Card */
+.premium-card {
+  position: relative;
+  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  padding: 35px;
+  margin-bottom: 50px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  transition: all 0.4s ease;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeLuxury 0.8s ease forwards;
+}
+
+/* Hover Lift */
+.premium-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.12);
+}
+
+/* Big Day Circle */
+.premium-card::before {
+  content: '⭐  ';
+  position: absolute;
+  left: -65px;
+  top: 20px;
+  width: 55px;
+  height: 55px;
+  background: linear-gradient(135deg, #d4af37, #b8860b);
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 20px rgba(212, 175, 55, 0.4);
+}
+
+/* Header */
+.premium-header {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #1f2d3d;
+  margin-bottom: 25px;
+  letter-spacing: 1px;
+}
+
+/* Section Blocks */
+.premium-time {
+  margin-bottom: 22px;
+  padding-left: 15px;
+  border-left: 4px solid #d4af37;
+}
+
+.premium-time span {
+  font-weight: 600;
+  font-size: 14px;
+  color: #1f618d;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.premium-time p {
+  margin: 0;
+  font-size: 14px;
+  color: #444;
+  line-height: 1.8;
+}
+
+/* Animations */
+@keyframes fadeLuxury {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes goldShimmer {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 0% 300%; }
+}
+</style>
+
+<script>
+
+const form = document.getElementById("plannerForm");
+const loader = document.getElementById("inlineLoader");
+
+if (form) {
+  form.addEventListener("submit", () => {
+    loader.classList.remove("d-none");
+  });
+}
+
+{% if itinerary %}
+window.addEventListener("DOMContentLoaded", () => {
+  loader.classList.add("d-none");
+  buildDayCards();
+
+  Swal.fire({
+    title: "🎉 Your Tour Plan is Ready!",
+    text: "Your personalized travel itinerary has been generated successfully. Have an amazing trip!",
+    icon: "success",
+    confirmButtonText: "Awesome!",
+    confirmButtonColor: "#0d6efd"
+  });
+});
+{% endif %}
+
+function buildDayCards() {
+
+  const rawText = document.getElementById("rawItinerary").innerText;
+  const blocks = rawText.split(/(?=Day\s+\d+)/i);
+  const container = document.getElementById("dayCards");
+
+  container.innerHTML = "";
+
+  blocks.forEach((block, index) => {
+
+    const lines = block.trim().split("\n");
+    if (!lines[0]) return;
+
+    let title = lines[0].replace(":", "");
+    let contentLines = lines.slice(1);
+
+    // Premium text enhancement
+    let formattedContent = contentLines.map(line => {
+
+      let cleanLine = line.replace("-", "").trim();
+
+      if (cleanLine.toLowerCase().includes("morning")) {
+        return `<div class="premium-time"><span>🌅 Morning</span><p>${cleanLine.replace(/morning:/i, "")}</p></div>`;
+      }
+
+      if (cleanLine.toLowerCase().includes("afternoon")) {
+        return `<div class="premium-time"><span>☀️ Afternoon</span><p>${cleanLine.replace(/afternoon:/i, "")}</p></div>`;
+      }
+
+      if (cleanLine.toLowerCase().includes("evening")) {
+        return `<div class="premium-time"><span>🌙 Evening</span><p>${cleanLine.replace(/evening:/i, "")}</p></div>`;
+      }
+
+      return `<p class="premium-desc">${cleanLine}</p>`;
+
+    }).join("");
+
+    const card = document.createElement("div");
+    card.className = "premium-card";
+    card.style.animationDelay = (index * 0.15) + "s";
+
+    card.innerHTML = `
+      <div class="premium-header">
+        ✨ ${title}
+      </div>
+      <div class="premium-body">
+        ${formattedContent}
+      </div>
+    `;
+
+    container.appendChild(card);
+
+  });
+}
+
+function copyItinerary() {
+  const text = document.getElementById("rawItinerary").innerText;
+  navigator.clipboard.writeText(text);
+  Swal.fire("Copied!", "Itinerary copied to clipboard.", "success");
+}
+
+function downloadText() {
+  const text = document.getElementById("rawItinerary").innerText;
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "itinerary.txt";
+  link.click();
+}
+
+function downloadPremiumPDF() {
+
+  const itinerary = document.getElementById("rawItinerary").innerText;
+  document.getElementById("pdfContent").value = itinerary;
+
+  Swal.fire({
+    title: "🌍 Your Premium Travel Brochure is Ready!",
+    text: "Click below to download your beautifully designed travel document.",
+    icon: "success",
+    confirmButtonText: "Download Now",
+    confirmButtonColor: "#1F618D"
+  }).then((result) => {
+    if (result.isConfirmed) {
+      document.getElementById("pdfForm").submit();
     }
+  });
+}
 
-    {% if itinerary %}
-    window.addEventListener('DOMContentLoaded', () => {
-      loader.style.display = 'none'
-      buildDayCards()
-    })
-    {% endif %}
+</script>
 
-    function copyItinerary() {
-      const content = document.getElementById('rawItinerary').innerText
-      navigator.clipboard.writeText(content)
-      alert('Itinerary copied to clipboard!')
-    }
-
-    function downloadText() {
-      const content = document.getElementById('rawItinerary').innerText
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = 'itinerary.txt'
-      a.click()
-      URL.revokeObjectURL(url)
-    }
-
-    function downloadPDF() {
-      const element = document.getElementById('dayCards')
-      html2pdf().set({
-        margin: 0.5,
-        filename: 'itinerary.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-      }).from(element).save()
-    }
-
-    function buildDayCards() {
-      const rawText = document.getElementById('rawItinerary').innerText
-      const dayBlocks = rawText.split(/(?=Day\s+\d+)/i)
-      const container = document.getElementById('dayCards')
-      container.innerHTML = ''
-
-      dayBlocks.forEach(block => {
-        const lines = block.trim().split('\n')
-        if (lines.length === 0) return
-
-        const title = lines[0]
-        const content = lines.slice(1).join('<br>')
-
-        const col = document.createElement('div')
-        col.className = 'col-md-6 col-lg-4'
-
-        col.innerHTML = `
-          <div class="card h-100 shadow-sm border-0 rounded-4">
-            <div class="card-header bg-light fw-bold">${title}</div>
-            <div class="card-body">
-              <p class="mb-0">${content}</p>
-            </div>
-          </div>
-        `
-
-        container.appendChild(col)
-      })
-    }
-  </script>
 {% endblock %}
